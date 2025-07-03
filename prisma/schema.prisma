@@ -1,0 +1,191 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model user {
+  id       String @id @default(uuid()) @db.Uuid
+  fullname String
+  username String @unique @db.VarChar(20)
+  email    String @unique
+  password String
+
+  pens               pen[]
+  collection         collection[]
+  comment            comment[]
+  reactionPen        reactionPen[]
+  reactionCollection reactionCollection[]
+  viewPen            viewPen[]
+  viewCollection     viewCollection[]
+
+  role Role @default(USER)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+model collection {
+  id          Int    @id @default(autoincrement())
+  title       String
+  description String @db.Text
+
+  user_id String @db.Uuid
+  user    user   @relation(fields: [user_id], references: [id])
+
+  c_view    Int @default(0)
+  c_like    Int @default(0)
+  c_love    Int @default(0)
+  c_comment Int @default(0)
+
+  pen                pen[]
+  collectionTag      collectionTag[]
+  reactionCollection reactionCollection[]
+  viewCollection     viewCollection[]
+  comment            comment[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model pen {
+  id    Int    @id @default(autoincrement())
+  title String
+
+  code_html String @db.Text
+  code_css  String @db.Text
+  code_js   String @db.Text
+
+  c_view    Int @default(0)
+  c_like    Int @default(0)
+  c_love    Int @default(0)
+  c_comment Int @default(0)
+
+  user_id String @db.Uuid
+  user    user   @relation(fields: [user_id], references: [id])
+
+  collection_id Int?
+  collection    collection? @relation(fields: [collection_id], references: [id])
+
+  comment     comment[]
+  pennTag     pennTag[]
+  reactionPen reactionPen[]
+  viewPen     viewPen[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model comment {
+  id Int @id @default(autoincrement())
+
+  user_id String @db.Uuid
+  user    user   @relation(fields: [user_id], references: [id])
+
+  pen_id Int?
+  pen    pen? @relation(fields: [pen_id], references: [id])
+
+  collection_id Int?
+  collection    collection? @relation(fields: [collection_id], references: [id])
+
+  content String  @db.Text
+  status  Boolean @default(false) @db.Boolean
+
+  createdAt DateTime @default(now())
+}
+
+model tag {
+  id            Int             @id @default(autoincrement())
+  name          String
+  collectionTag collectionTag[]
+  pennTag       pennTag[]
+}
+
+model pennTag {
+  id Int @id @default(autoincrement())
+
+  pen_id Int
+  pen    pen @relation(fields: [pen_id], references: [id])
+
+  tag_id Int
+  tag    tag @relation(fields: [tag_id], references: [id])
+}
+
+model collectionTag {
+  id Int @id @default(autoincrement())
+
+  collection_id Int
+  collection    collection @relation(fields: [collection_id], references: [id])
+
+  tag_id Int
+  tag    tag @relation(fields: [tag_id], references: [id])
+}
+
+model reactionPen {
+  id Int @id @default(autoincrement())
+
+  user_id String @db.Uuid
+  user    user   @relation(fields: [user_id], references: [id])
+
+  pen_id Int
+  pen    pen @relation(fields: [pen_id], references: [id])
+
+  type      String
+  is_active Boolean  @default(false) @db.Boolean
+  createdAt DateTime @default(now())
+}
+
+model reactionCollection {
+  id Int @id @default(autoincrement())
+
+  user_id String @db.Uuid
+  user    user   @relation(fields: [user_id], references: [id])
+
+  collection_id Int
+  collection    collection @relation(fields: [collection_id], references: [id])
+
+  type      String
+  is_active Boolean  @default(false) @db.Boolean
+  createdAt DateTime @default(now())
+}
+
+model viewPen {
+  id Int @id @default(autoincrement())
+
+  user_id String @db.Uuid
+  user    user   @relation(fields: [user_id], references: [id])
+
+  pen_id Int
+  pen    pen @relation(fields: [pen_id], references: [id])
+
+  ip_address String   @unique
+  createdAt  DateTime @default(now())
+}
+
+model viewCollection {
+  id Int @id @default(autoincrement())
+
+  user_id String @db.Uuid
+  user    user   @relation(fields: [user_id], references: [id])
+
+  collection_id Int
+  collection    collection @relation(fields: [collection_id], references: [id])
+
+  ip_address String   @unique
+  createdAt  DateTime @default(now())
+}
