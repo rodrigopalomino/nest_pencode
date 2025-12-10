@@ -6,7 +6,6 @@
 
 generator client {
   provider = "prisma-client-js"
-  output   = "../generated/prisma"
 }
 
 datasource db {
@@ -76,12 +75,11 @@ model pen {
   c_love    Int @default(0)
   c_comment Int @default(0)
 
-  user_id String @db.Uuid
-  user    user   @relation(fields: [user_id], references: [id])
-
+  user_id       String @db.Uuid
   collection_id Int?
-  collection    collection? @relation(fields: [collection_id], references: [id])
 
+  user        user          @relation(fields: [user_id], references: [id])
+  collection  collection?   @relation(fields: [collection_id], references: [id])
   comment     comment[]
   pennTag     pennTag[]
   reactionPen reactionPen[]

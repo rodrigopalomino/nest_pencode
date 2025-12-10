@@ -1,11 +1,11 @@
 import { Module } from '@nestjs/common';
 import { PenService } from './pen.service';
 import { PenController } from './pen.controller';
-import { PrismaModule } from 'src/prisma/prisma.module';
+import { PenRepository } from './pen.repository';
 
 @Module({
-  imports: [PrismaModule],
-  providers: [PenService],
+  imports: [],
+  providers: [PenService, PenRepository],
   controllers: [PenController],
 })
 export class PenModule {}

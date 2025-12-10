@@ -1,33 +1,48 @@
+//* src/modules/pen/pen.controller.ts
+
 import {
   Body,
   Controller,
   Get,
   Param,
+  ParseIntPipe,
   Post,
   Put,
-  UseGuards,
+  Query,
 } from '@nestjs/common';
 import { PenService } from './pen.service';
-import { UpdatePenDto } from './dto/updatePenDto';
-import { JwtAuthGuard } from '../auth/guard/jwt-auth.guard';
+import { UpdatePenDto } from './dto/update-pen.dto';
+import { QueryOptionsSchemaType } from 'src/common/schema/query-options.dto';
 
 @Controller('pen')
 export class PenController {
   constructor(private readonly penService: PenService) {}
 
+  // ===================================================================================
   @Post()
   createPen() {
     return this.penService.createPen();
   }
 
+  // ===================================================================================
   @Put(':id')
-  updatePen(@Param('id') id: number, @Body() updatePenDto: UpdatePenDto) {
-    return this.penService.updatePen(id, updatePenDto);
+  updatePen(@Param('id', ParseIntPipe) id: number, @Body() body: UpdatePenDto) {
+    return this.penService.updatePen(id, body);
   }
 
-  @UseGuards(JwtAuthGuard)
+  // ===================================================================================
+  // @UseGuards(JwtAuthGuard)
   @Get()
-  getPen() {
-    return this.penService.getPens();
+  getPens(@Query() options: QueryOptionsSchemaType) {
+    return this.penService.getPens(options);
+  }
+
+  // ===================================================================================
+  @Get(':pen_id')
+  getPen(
+    @Param('pen_id', ParseIntPipe) pen_id: number,
+    @Query() options: QueryOptionsSchemaType,
+  ) {
+    return this.penService.getPen(pen_id, options);
   }
 }

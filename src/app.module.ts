@@ -4,6 +4,7 @@ import { PrismaModule } from './prisma/prisma.module';
 import { CommentModule } from './modules/comment/comment.module';
 import { ConfigModule } from '@nestjs/config';
 import { AuthModule } from './modules/auth/auth.module';
+import { DuplicateCheckModule } from './modules/duplicate-check/duplicate-check.module';
 
 @Module({
   imports: [
@@ -12,6 +13,7 @@ import { AuthModule } from './modules/auth/auth.module';
     PrismaModule,
     CommentModule,
     AuthModule,
+    DuplicateCheckModule,
   ],
   controllers: [],
   providers: [],
